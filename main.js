@@ -1,5 +1,5 @@
-const glados = async () => {
-  const cookie = process.env.GLADOS;
+const glados = async (cookie) => {
+  // const cookie = process.env.GLADOS;
   if (!cookie) return;
   try {
     const headers = {
@@ -32,8 +32,8 @@ const glados = async () => {
   }
 };
 
-const notify = async (contents) => {
-  const token = process.env.NOTIFY;
+const notify = async (contents, token) => {
+  // const token = process.env.NOTIFY;
   if (!token || !contents) return;
   await fetch(`https://www.pushplus.plus/send`, {
     method: "POST",
@@ -48,7 +48,26 @@ const notify = async (contents) => {
 };
 
 const main = async () => {
-  await notify(await glados());
+  // 获取几个菜单
+  const GLADOSS = getStrObj(process.env.GLADOS);
+  const NOTIFYS = getStrObj(process.env.NOTIFY);
+  // cookies.split(";").forEach
+  await Promise.all(
+    GLADOSS.map(async (v, i) => notify(await glados(v), NOTIFYS[i]))
+  );
+  console.log("执行完成");
 };
+
+function getStrObj(str) {
+  try {
+    const res = new Function(`return ${str}`)();
+    if (!Array.isArray(res)) {
+      return [res];
+    }
+    return res;
+  } catch (e) {
+    return [];
+  }
+}
 
 main();
